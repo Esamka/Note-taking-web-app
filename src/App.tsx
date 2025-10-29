@@ -1,49 +1,32 @@
 import React from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
-import { useNotes } from "@/hooks/useNotes";
-import Sidebar from "@/components/layout/Sidebar";
+import { Routes, Route } from "react-router-dom";
 import AllNotesPage from "@/pages/AllNotes";
 import ArchivedNotesPage from "@/pages/ArchivedNotes";
+import Login from "@/pages/Login";
+import MainLayout from "@/layouts/MainLayout";
+import ProtectedRoute from "@/routes/ProtectedRoute";
+import { AuthProvider } from "@/context/AuthProvider";
+import { NotesProvider } from "@/context/NotesProvider";
 
 export default function App() {
-  const { notes, create, update, remove, toggleArchive, allTags } = useNotes();
-  const navigate = useNavigate();
-
   return (
-    <div className="flex h-screen">
-      <Sidebar
-        tags={allTags}
-        selectedTag={null}
-        onSelectTag={() => {}}
-        onNavigate={(to) => navigate(to)}
-      />
-      <main className="flex-1 p-6 overflow-y-auto">
+    <AuthProvider>
+      <NotesProvider>
         <Routes>
+          <Route path="/login" element={<Login />} />
           <Route
-            path="/"
             element={
-              <AllNotesPage
-                notes={notes}
-                create={create}
-                update={update}
-                remove={remove}
-                toggleArchive={toggleArchive}
-                allTags={allTags}
-              />
+              <ProtectedRoute>
+                <MainLayout />
+              </ProtectedRoute>
             }
-          />
-          <Route
-            path="/archived"
-            element={
-              <ArchivedNotesPage
-                notes={notes}
-                toggleArchive={toggleArchive}
-                remove={remove}
-              />
-            }
-          />
+          >
+            <Route path="/" element={<AllNotesPage />} />
+            <Route path="/archived" element={<ArchivedNotesPage />} />
+            <Route path="/tag/:tag" element={<div>صفحة التاج</div>} />
+          </Route>
         </Routes>
-      </main>
-    </div>
+      </NotesProvider>
+    </AuthProvider>
   );
 }

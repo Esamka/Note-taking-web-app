@@ -1,4 +1,3 @@
-// src/hooks/useNotes.ts
 import { useEffect, useMemo, useState } from "react";
 import { Note } from "@/types/note";
 import {
@@ -13,18 +12,15 @@ export function useNotes() {
   const [notes, setNotes] = useState<Note[]>(() =>
     loadFromLocalStorage<Note[]>(STORAGE_KEY, [])
   );
-
-  //  حفظ تلقائي عند أي تعديل
   useEffect(() => saveToLocalStorage(STORAGE_KEY, notes), [notes]);
 
-  //  إنشاء ملاحظة جديدة
   const create = (payload: {
     title: string;
     content: string;
     tags: string[];
   }): Note => {
     const n: Note = {
-      id: crypto.randomUUID(), 
+      id: crypto.randomUUID(),
       title: payload.title,
       content: payload.content,
       tags: payload.tags.map((t) => t.trim()).filter(Boolean),
@@ -36,32 +32,21 @@ export function useNotes() {
     return n;
   };
 
-  //  تحديث ملاحظة
-  const update = (
-    id: string,
-    patch: Partial<Omit<Note, "id" | "createdAt">>
-  ) => {
+  const update = (id: string, patch: Partial<Omit<Note, "id" | "createdAt">>) =>
     setNotes((prev) =>
       prev.map((n) =>
         n.id === id ? { ...n, ...patch, updatedAt: nowISO() } : n
       )
     );
-  };
-
-  //  حذف ملاحظة
   const remove = (id: string) =>
     setNotes((prev) => prev.filter((n) => n.id !== id));
-
-  //  أرشفة / إلغاء الأرشفة
-  const toggleArchive = (id: string) => {
+  const toggleArchive = (id: string) =>
     setNotes((prev) =>
       prev.map((n) =>
         n.id === id ? { ...n, archived: !n.archived, updatedAt: nowISO() } : n
       )
     );
-  };
 
-  //  استخراج كل التاجات بدون تكرار
   const allTags = useMemo(
     () => Array.from(new Set(notes.flatMap((n) => n.tags))).sort(),
     [notes]

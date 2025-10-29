@@ -1,4 +1,3 @@
-// src/utils/helpers.ts
 import { Note } from "@/types/note";
 
 export const nowISO = () => new Date().toISOString();
